@@ -1,24 +1,20 @@
 # app/soundcloud/auth.py
 
-import os
 import requests
-from app.config import REFRESH_FILE, SC_CLIENT_ID, SC_CLIENT_SECRET
 
-def load_refresh():
-    if not os.path.exists(REFRESH_FILE):
-        return None
+from app.config import SC_CLIENT_ID, SC_CLIENT_SECRET
+from database.refresh_token import (
+    get_refresh_token,
+    save_refresh_token
+)
 
-    with open(REFRESH_FILE, "r") as f:
-        return f.read().strip()
-
-def save_refresh(token):
-    with open(REFRESH_FILE, "w") as f:
-        f.write(token)
 
 def get_sc_token():
-    refresh = load_refresh()
+
+    refresh = get_refresh_token()
 
     if not refresh:
+        print("No refresh token found in DB")
         return None
 
     url = "https://api.soundcloud.com/oauth2/token"
@@ -38,7 +34,8 @@ def get_sc_token():
 
     payload = res.json()
 
+    # Save updated refresh token
     if "refresh_token" in payload:
-        save_refresh(payload["refresh_token"])
+        save_refresh_token(payload["refresh_token"])
 
     return payload["access_token"]

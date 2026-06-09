@@ -11,7 +11,5 @@ __pycache__/
 # Project folders
 downloads/
 
-# JSON files
-uploaded_recordings_3.json
-uploaded_recordings_2.json
-uploaded_recordings_1.json
+# Secrets
+secrets/service_account.json
